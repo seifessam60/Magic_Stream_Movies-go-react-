@@ -1,0 +1,13 @@
+package routes
+
+import (
+	"github.com/gin-gonic/gin"
+	controller "github.com/seifessam60/MagicStreamMovies/Server/Magic_Stream_Movies_Server/controllers"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+)
+
+func SetupUnprotectedRoutes(router *gin.Engine, client *mongo.Client) {
+	router.GET("/movies", controller.GetMovies(client))
+	router.POST("/register", controller.RegisterUser(client))
+	router.POST("/login",controller.LoginUser(client))
+}
