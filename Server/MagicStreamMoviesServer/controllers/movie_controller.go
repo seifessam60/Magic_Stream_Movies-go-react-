@@ -27,7 +27,7 @@ import (
 var validate = validator.New()
 func GetMovies(client *mongo.Client) gin.HandlerFunc{
 	return  func(c *gin.Context) {
-		ctx, cancel := context.WithTimeout(context.Background(),100 * time.Second)
+		ctx, cancel := context.WithTimeout(c,100 * time.Second)
 		defer cancel()
 		var movieCollection *mongo.Collection = database.OpenCollection("movies",client)
 		var movies []models.Movie
@@ -51,7 +51,7 @@ func GetMovies(client *mongo.Client) gin.HandlerFunc{
 
 func GetMovie(client *mongo.Client) gin.HandlerFunc{
 	return  func(c *gin.Context) {
-		ctx, cancel := context.WithTimeout(context.Background(), 100 * time.Second)
+		ctx, cancel := context.WithTimeout(c, 100 * time.Second)
 		defer cancel()
 		var movieCollection *mongo.Collection = database.OpenCollection("movies", client)
 
@@ -78,7 +78,7 @@ func GetMovie(client *mongo.Client) gin.HandlerFunc{
 
 func AddMovie(client *mongo.Client) gin.HandlerFunc{
 	return  func(c *gin.Context) {
-		ctx, cancel := context.WithTimeout(context.Background(), 100 * time.Second)
+		ctx, cancel := context.WithTimeout(c, 100 * time.Second)
 		defer cancel()
 
 		var movieCollection *mongo.Collection = database.OpenCollection("movies", client)
@@ -146,7 +146,7 @@ func AdminReviewUpdate(client *mongo.Client) gin.HandlerFunc{
 				"error":"Invalid Request Body",
 			})
 		}
-		sentiment, rankVal, err := GetReviewRanking(req.AdminReview, client)
+		sentiment, rankVal, err := GetReviewRanking(req.AdminReview, client, c)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error":"Error Getting Review Ranking",
@@ -163,7 +163,7 @@ func AdminReviewUpdate(client *mongo.Client) gin.HandlerFunc{
 				},
 			},
 		}
-		var ctx, cancel = context.WithTimeout(context.Background(), 100 * time.Second)
+		var ctx, cancel = context.WithTimeout(c, 100 * time.Second)
 		defer cancel()
 
 		var movieCollection *mongo.Collection = database.OpenCollection("movies", client)
@@ -189,8 +189,8 @@ func AdminReviewUpdate(client *mongo.Client) gin.HandlerFunc{
 	}
 }
 
-func GetReviewRanking(admin_review string, client *mongo.Client) (string, int, error) {
-	rankings, err := GetRankings(client)
+func GetReviewRanking(admin_review string, client *mongo.Client, c *gin.Context) (string, int, error) {
+	rankings, err := GetRankings(client, c)
 	if err != nil {
 		return  "", 0, err
 	}
@@ -219,7 +219,7 @@ func GetReviewRanking(admin_review string, client *mongo.Client) (string, int, e
 	base_prompt_template := os.Getenv("BASE_PROMPT_TEMPLATE")
 	base_prompt := strings.Replace(base_prompt_template,"{rankings}",sentimentDelimited,1)
 
-	response, err := llm.Call(context.Background(),base_prompt + admin_review)
+	response, err := llm.Call(c,base_prompt + admin_review)
 	if err != nil {
 		return  "", 0, err
 	}
@@ -234,9 +234,9 @@ func GetReviewRanking(admin_review string, client *mongo.Client) (string, int, e
 
 }
 
-func GetRankings(client *mongo.Client)([]models.Ranking, error){
+func GetRankings(client *mongo.Client, c *gin.Context)([]models.Ranking, error){
 	var rankings []models.Ranking
-	var ctx, cancel = context.WithTimeout(context.Background(), 100 * time.Second)
+	var ctx, cancel = context.WithTimeout(c, 100 * time.Second)
 	defer cancel()
 
 	var rankingCollection *mongo.Collection = database.OpenCollection("rankings",client)
@@ -261,7 +261,7 @@ func GetRecommendedMovies(client *mongo.Client) gin.HandlerFunc {
 			})
 			return 
 		}
-		favourite_genres, err := GetUsersFavouriteGenres(userId, client)
+		favourite_genres, err := GetUsersFavouriteGenres(userId, client, c)
 
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
@@ -283,7 +283,7 @@ func GetRecommendedMovies(client *mongo.Client) gin.HandlerFunc {
 		findOptions.SetSort(bson.D{{Key: "ranking.ranking_value",Value: 1}})
 		findOptions.SetLimit(recommendedMovieVal)
 		filter := bson.M{"genre.genre_name":bson.M{"$in":favourite_genres}}
-		var ctx, cancel = context.WithTimeout(context.Background(), 100 * time.Second)
+		var ctx, cancel = context.WithTimeout(c, 100 * time.Second)
 		defer cancel()
 
 		var movieCollection *mongo.Collection = database.OpenCollection("movies", client)
@@ -310,8 +310,8 @@ func GetRecommendedMovies(client *mongo.Client) gin.HandlerFunc {
 	}	
 }
 
-func GetUsersFavouriteGenres(userId string, client *mongo.Client) ([]string, error){
-	var ctx, cancel = context.WithTimeout(context.Background(), 100 * time.Second)
+func GetUsersFavouriteGenres(userId string, client *mongo.Client, c *gin.Context) ([]string, error){
+	var ctx, cancel = context.WithTimeout(c, 100 * time.Second)
 	defer cancel()
 	var userCollection *mongo.Collection = database.OpenCollection("users",client)
 	filter := bson.M{"user_id": userId,}
@@ -341,4 +341,28 @@ func GetUsersFavouriteGenres(userId string, client *mongo.Client) ([]string, err
 		}
 	}
 	return  genreNames, nil
+}
+
+func GetGenres(client *mongo.Client) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		var ctx, cancel = context.WithTimeout(c, 100*time.Second)
+		defer cancel()
+
+		var genreCollection *mongo.Collection = database.OpenCollection("genres", client)
+
+		cursor, err := genreCollection.Find(ctx, bson.D{})
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Error fetching movie genres"})
+			return
+		}
+		defer cursor.Close(ctx)
+
+		var genres []models.Genre
+		if err := cursor.All(ctx, &genres); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, genres)
+
+	}
 }

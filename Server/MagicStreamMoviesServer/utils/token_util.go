@@ -68,8 +68,8 @@ func GenerateAllTokens(email,firstName,lastName,role,userId string)(string, stri
 	return  signedToken, signedRefreshToken, nil
 }
 
-func UpdateAllTokens(userId, token, refreshToken string, client *mongo.Client) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 100 * time.Second)
+func UpdateAllTokens(userId, token, refreshToken string, client *mongo.Client, c *gin.Context) error {
+	ctx, cancel := context.WithTimeout(c, 100 * time.Second)
 	defer cancel()
 	var userCollection *mongo.Collection = database.OpenCollection("users", client)
 
@@ -148,4 +148,26 @@ func GetRoleFromContext(c *gin.Context) (string, error){
 		return "", errors.New("invalid user id")
 	}
 	return memberRole, nil
+}
+
+func ValidateRefreshToken(tokenString string) (*SignedDetails, error) {
+	claims := &SignedDetails{}
+	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
+
+		return []byte(SECRET_REFRESH_KEY), nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+		return nil, err
+	}
+
+	if claims.ExpiresAt.Time.Before(time.Now()) {
+		return nil, errors.New("refresh token has expired")
+	}
+
+	return claims, nil
 }
