@@ -134,8 +134,8 @@ func LoginUser(client *mongo.Client) gin.HandlerFunc {
 			LastName: foundUser.LastName,
 			Email: foundUser.Email,
 			Role: foundUser.Role,
-			Token: foundUser.Token,
-			RefreshToken: foundUser.RefreshToken,
+			Token: token,
+			RefreshToken: refreshToken,
 			FavouriteGenres: foundUser.FavouriteGenres,
 		})
 	}

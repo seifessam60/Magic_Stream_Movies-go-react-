@@ -3,9 +3,9 @@ import Container from "react-bootstrap/Container";
 import Nav from "react-bootstrap/Nav";
 import { NavLink, useNavigate } from "react-router-dom";
 import Button from "react-bootstrap/Button";
-import { useState } from "react";
+import useAuth from "../../hooks/useAuth";
 const Header = () => {
-  const [auth, setAuth] = useState(false);
+  const { auth } = useAuth();
   const navigate = useNavigate();
   return (
     <Navbar bg="dark" variant="dark" expand="lg" className="shadow-sm">
@@ -27,7 +27,7 @@ const Header = () => {
             {auth ? (
               <>
                 <span>
-                  Hello, <strong>$Name</strong>
+                  Hello, <strong>{auth.first_name}</strong>
                 </span>
                 <Button variant="outline-light" size="sm">
                   Logout
