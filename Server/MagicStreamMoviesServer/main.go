@@ -18,6 +18,7 @@ import (
 
 func main() {
 	router := gin.Default()
+	router.SetTrustedProxies([]string{"192.168.1.2"})
 
 	router.GET("/home", func(ctx *gin.Context) {
 		ctx.String(200, "Hello World")

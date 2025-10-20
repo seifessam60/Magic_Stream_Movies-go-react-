@@ -4,7 +4,7 @@ import Nav from "react-bootstrap/Nav";
 import { NavLink, useNavigate } from "react-router-dom";
 import Button from "react-bootstrap/Button";
 import useAuth from "../../hooks/useAuth";
-const Header = () => {
+const Header = ({ handleLogout }) => {
   const { auth } = useAuth();
   const navigate = useNavigate();
   return (
@@ -26,10 +26,14 @@ const Header = () => {
           <Nav className="ms-auto align-items-center">
             {auth ? (
               <>
-                <span>
+                <span className="me-3 text-light">
                   Hello, <strong>{auth.first_name}</strong>
                 </span>
-                <Button variant="outline-light" size="sm">
+                <Button
+                  variant="outline-light"
+                  size="sm"
+                  onClick={handleLogout}
+                >
                   Logout
                 </Button>
               </>

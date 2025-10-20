@@ -28,8 +28,8 @@ const Login = () => {
         return;
       }
       setAuth(response.data);
-      console.log(response.data);
-      localStorage.setItem("auth", JSON.stringify(response.data));
+      // console.log(response.data);
+      // localStorage.setItem("auth", JSON.stringify(response.data));
       navigate(from, { replace: true });
       // navigate("/");
     } catch (error) {

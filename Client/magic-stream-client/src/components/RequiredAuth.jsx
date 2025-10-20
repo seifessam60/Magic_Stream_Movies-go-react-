@@ -1,9 +1,13 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import Spinner from "./spinner/Spinner";
 
 const RequiredAuth = () => {
-  const { auth } = useAuth();
+  const { auth, loading } = useAuth();
   const location = useLocation();
+  if (loading) {
+    return <Spinner />;
+  }
   return auth ? (
     <Outlet />
   ) : (
