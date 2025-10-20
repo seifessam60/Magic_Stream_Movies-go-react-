@@ -4,13 +4,23 @@ import Nav from "react-bootstrap/Nav";
 import { NavLink, useNavigate } from "react-router-dom";
 import Button from "react-bootstrap/Button";
 import useAuth from "../../hooks/useAuth";
+import logo from "../../assets/magicStreamLogo.png";
 const Header = ({ handleLogout }) => {
   const { auth } = useAuth();
   const navigate = useNavigate();
   return (
     <Navbar bg="dark" variant="dark" expand="lg" className="shadow-sm">
       <Container>
-        <Navbar.Brand>Magic Stream</Navbar.Brand>
+        <Navbar.Brand>
+          <img
+            alt="logo"
+            src={logo}
+            width={"30"}
+            height={"30"}
+            className="d-inline-block align-top me-2"
+          />
+          Magic Stream
+        </Navbar.Brand>
 
         <Navbar.Toggle aria-controls="main-navbar-nav" />
         <Navbar.Collapse>

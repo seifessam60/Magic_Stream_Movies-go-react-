@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import useAxiosPrivate from "../../hooks/useAxiosPrivate";
 import useAuth from "../../hooks/useAuth";
 import Spinner from "../spinner/Spinner";
-import Movie from "../movie/Movie";
+import Movie from "../movie/movie";
 
 const Review = () => {
   const [movie, setMovie] = useState({});
